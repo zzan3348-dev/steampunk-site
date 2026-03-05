@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LCW:ΒΞFΟRΞ ΤΗΞ ΤΗVΝDΞR</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: #000000; color: #ffffff;
+            font-family: 'Courier New', Courier, monospace;
+            overflow-x: hidden; display: flex;
+            justify-content: center; align-items: center;
+        }
+
+        :root {
+            --cyber-blue: #00e5ff;
+            --steam-purple: #b000ff;
+            --steampunk-copper: #b87333;
+        }
+
+        .container {
+            width: 90%; max-width: 1000px; padding: 40px;
+            background: rgba(10, 10, 10, 0.9); text-align: center;
+            position: relative; z-index: 2; display: flex;
+            flex-direction: column; justify-content: center; align-items: center;
+            border-radius: 10px;
+        }
+
+        #screen-welcome { display: flex; border: 2px solid var(--cyber-blue); box-shadow: 0 0 20px rgba(0, 229, 255, 0.3); }
+        #welcome-text { font-size: 1.8rem; min-height: 3rem; margin-bottom: 40px; text-shadow: 0 0 5px var(--cyber-blue); word-break: keep-all; }
+
+        #screen-intro { display: none; border: 2px solid var(--cyber-blue); box-shadow: 0 0 20px rgba(0, 229, 255, 0.3); }
+        #screen-intro img { width: 100%; max-width: 500px; height: auto; margin-bottom: 30px; filter: drop-shadow(0 0 10px var(--cyber-blue)); }
+        #screen-intro p { line-height: 1.8; font-size: 1.1rem; max-width: 800px; margin-bottom: 30px; text-shadow: 0 0 5px var(--cyber-blue); word-break: keep-all; }
+
+        #screen-story { display: none; border: 2px solid var(--steam-purple); box-shadow: 0 0 20px rgba(176, 0, 255, 0.3); }
+        #screen-story img { width: 100%; max-width: 800px; max-height: 45vh; object-fit: contain; margin-bottom: 25px; border-bottom: 1px solid var(--steam-purple); padding-bottom: 20px; }
+        #story-text-container { width: 100%; min-height: 200px; margin-bottom: 30px; text-align: left; }
+        #story-text { font-size: 1.1rem; line-height: 1.8; text-shadow: 0 0 3px #fff; word-break: keep-all; white-space: pre-wrap; }
+
+        button { background: transparent; padding: 12px 30px; font-family: inherit; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: all 0.3s ease; }
+        #enter-welcome-btn, #auth-btn { border: 2px solid var(--cyber-blue); color: var(--cyber-blue); }
+        #enter-welcome-btn:hover, #auth-btn:hover { background: var(--cyber-blue); color: #000; box-shadow: 0 0 20px var(--cyber-blue); }
+        #next-btn { border: 2px solid var(--steam-purple); color: var(--steam-purple); }
+        #next-btn:hover { background: var(--steam-purple); color: #000; box-shadow: 0 0 20px var(--steam-purple); }
+
+        input[type="text"] { background: transparent; border: 2px solid var(--cyber-blue); color: #fff; padding: 12px; font-family: inherit; width: 200px; text-align: center; outline: none; margin-bottom: 10px; }
+
+        /* 마지막 화면 연출 수정 */
+        #final-text { 
+            display: none; 
+            margin-top: 20px; 
+            opacity: 0; 
+            transition: opacity 3s ease; 
+            width: 100%; 
+            text-align: center; 
+        }
+        #final-text img { 
+            width: 100%; 
+            max-width: 800px; 
+            margin-bottom: 20px; 
+            border: 1px solid #ff0000; 
+            box-shadow: 0 0 15px #ff0000;
+        }
+        #final-text p { 
+            color: #ff0000; 
+            font-size: 1.6rem; 
+            font-weight: bold; 
+            text-shadow: 0 0 10px #ff0000; 
+        }
+
+        #screen-expand { display: none; padding-top: 50px; padding-bottom: 50px; overflow-y: auto; max-height: 90vh; }
+        #expand-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; width: 100%; margin-top: 30px; }
+        .expand-card { background: rgba(20, 20, 20, 0.9); border: 1px solid var(--steampunk-copper); padding: 20px; border-radius: 5px; transition: transform 0.3s; cursor: pointer; text-align: left; }
+        .expand-card:hover { transform: scale(1.03); border-color: var(--steam-purple); }
+        .card-title { font-size: 1.2rem; color: var(--steampunk-copper); margin-bottom: 10px; }
+        .card-text { font-size: 0.9rem; color: #bbb; line-height: 1.5; }
+
+        .scanlines { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1)); background-size: 100% 4px; pointer-events: none; z-index: 10; }
+    </style>
+</head>
+<body>
+
+    <div class="scanlines"></div>
+    <audio id="bgm" src="background_music.mp3" loop></audio>
+
+    <div id="screen-welcome" class="container">
+        <p id="welcome-text"></p>
+        <button id="enter-welcome-btn">세계에 접속</button>
+    </div>
+
+    <div id="screen-intro" class="container">
+        <img src="foundation_logo.png" alt="Foundation Logo">
+        <p>
+            해당문서는 5등급 이상의 보안인가 등급을 가진 요원의 허가를 받아야만 열람할 수 있으며, 열람하는 본인이 3등급 이상의 보안인가 등급을 지참해야만 접근 할 수 있습니다. 재단의 보안인가등급규례를 위반하는 경우 제거대상이 될 수 있습니다. 승인하시겠습니까?
+        </p>
+        <input type="text" id="auth-input" placeholder="'승인' 입력" autocomplete="off">
+        <button id="auth-btn" onclick="checkAuth()">ENTER</button>
+    </div>
+
+    <div id="screen-story" class="container">
+        <img id="story-img" src="" alt="Story Scene">
+        <div id="story-text-container">
+            <p id="story-text"></p>
+        </div>
+        <button id="next-btn" onclick="nextParagraph()">▼ 다음 문단</button>
+        
+        <div id="final-text">
+            <img src="scene_final_war.png" alt="The Final War Warning">
+            <p>세계는 또 한 차례의 세계대전을 향해 전속력으로 달려가고 있습니다...</p>
+        </div>
+    </div>
+
+    <div id="screen-expand" class="container">
+        <h2 style="color:var(--steam-purple)">EXPLORE DATA ARCHIVES</h2>
+        <div id="expand-grid">
+            <div class="expand-card"><div class="card-title">마공학 산업</div><div class="card-text">플라즈마 스펠 엔진과 영원의 원에 대한 상세 데이터.</div></div>
+            <div class="expand-card"><div class="card-title">이종족 분쟁사</div><div class="card-text">제1차 세계대전 이후의 종족 차별과 갈등의 기록.</div></div>
+            <div class="expand-card"><div class="card-title">아틀란티스/와칸다</div><div class="card-text">심해와 격리 구역의 초고대 문명 기술 분석.</div></div>
+            <div class="expand-card"><div class="card-title">중동 성전</div><div class="card-text">자칭 메시아와 사도들 간의 전술 보고서.</div></div>
+            <div class="expand-card"><div class="card-title">러시아의 심연</div><div class="card-text">빙하 아래 깨어나는 미확인 거대 생명체 관측 정보.</div></div>
+            <div class="expand-card"><div class="card-title">중앙의 거물들</div><div class="card-text">테슬라와 에디슨 주니어의 세력 분석 및 기술력 비교.</div></div>
+        </div>
+    </div>
+
+    <script>
+        const storyParagraphs = [
+            { text: "이 세계선의 멀고 먼 역사를 어디서부터 설명해야할까요? 우선 이 이야기는 지구의 생성시점부터 흘러갑니다.", img: "scene_earth_birth.png" },
+            { text: "이 세계의 지구는 생성당시에 내부의 온도가 OTL보다 외핵 온도가 500도 낮게 형성되었습니다. 또한 내핵은 고체화가 덜 진행되었구요. 따라서 자기장이 OTL보다 약했고 그로 인해 생물변이가 빠르게 일어나게 됩니다. 그 변이는 인간들에게도 큰 영향을 끼쳤으며 OTL의 우리에겐 흔히 수인,엘프,드월프 등으로 알려진 이종족들이 이세계에 번성하게 됩니다.", img: "scene_mutants.png" },
+            { text: "현대 인류와 다르게 바다에서부터 번성한 초고대문명 또는 선대 인류 문명(Prehistoric human civilization)로 불리는 고대의 인류는 범우주적으로 세력권을 확장해나가며 번영하였으며, 신성 로마 카간 핀 제국과 대환제국,아틀란티스,와칸다로 나뉘어 번성하였습니다. 하지만 기나긴 번영기를 누리던 고대의 인류는 그들이 자초한 수 십 차례의 전쟁으로 피폐해져 있었고, 기원전 4711년 지구는 태양계 전역을 휩쓴 출처를 알 수 없는 플라즈마 공격으로 인해 바다로 가라앉은 아틀란티스, 수도방어막을 활성화하는것에 성공한 와칸다를 제외하고 멸망하게 됩니다.", img: "scene_ancient_fall.png" },
+            { text: "이후 투쟁의 시대를 거치면서 인류는 오랜 시간동안 문명을 재건하였고... 먼 과거에는 첨단 과학의 산물이였던 스펠이 전 세계에 흩어지면서 자연스레 마법이라는 이름으로 불리게 되었으며. 마법은 점차 마도학으로 발전했고, 이는 수 세기를 앞선 산업 혁명을 불러오게 되고 맙니다.", img: "scene_magitech_rise.png" },
+            { text: "산업 혁명의 도래로 인해 기술 발전은 보다 빨라졌지만, 기원후 1300년 세계수의 자손들과 인류, 타 이종족간의 분쟁으로 발생한 제1차세계대전은 전면 핵전쟁과 함께 인류의 뼈아픈 승리로 끝났으며 모든 인류는 이종족들을 지배하고, 인류의 번영을 위해 알프스 산맥 안에 평탄화된, 훗날 영원의 원이라고 불리울 초거대 방어시설을 짓고 그 안에 초거대도시 <미래>를 건설한 그 위에서 <중앙>을 건국, 그 당시 문명의 대부분을 200여년동안 통치하였으며, 전쟁 이전까지 선진적으로 발전한 지역의 자연을 회복하였습니다. 하지만 결국 내부의 반란을 막지못한 나자렛 연방통령이 사살당하고 이종족들의 반란으로 1513년 중앙은 붕괴되고야 말았습니다.", img: "scene_future_city.png" },
+            { text: "중앙이 붕괴하자 중앙의 거물이자 정치인, 기술자인 에디슨과 테슬라가 있었습니다.\n\n멸망직전 중앙의 중요인물이였던 에디슨은 자신의 기술력의 집합체였던 거대함선 <메이플 플라워호>를 타고 아메리카로 향해 그곳에서 자유지대 미합중국을 세웠으며,", img: "scene_edison_ship.png" },
+            { text: "발칸반도 지역의 군수총감이자, 마공학이라는 학을 창시한 니콜라 테슬라는 자신의 군대를 이끌고 이종족들과 전투중인 <미래>를 군대로 장악하고 자신이 중앙의 적법한 지지자임을 선언하기에 이릅니다.", img: "scene_tesla_army.png" },
+            { text: "그러고도 100여년, 1600년 아침이 밝았습니다.", img: "scene_year_1600.png" },
+            { text: "유럽의 중앙은 신체를 개조하여 150살이 된 테슬라가 이종족들의 침략을 막아내고 중앙의 재통일을 고대하고 있으며, 중앙의 해군을 흡수했던 신성 브리타니아는 드루이드들의 반란을 막지못하고 런던이 함락당하며 아메리카로의 도피를 기다리고 있습니다.", img: "scene_europe_status.png" },
+            { text: "아메리카에서, 인간답게 개조없이 죽은 에디슨의 뒤를 이어, 에디슨 주니어의 통치아래 전세계에서 유일하다시피한 이종족 평화를 누리고 있습니다. 하지만 남부에선 짐크로우법으로 인해 호모사피엔스를 제외한 종족에 대한 차별이 만연함은, 설명하지 않아도 되겠죠.", img: "scene_america_status.png" },
+            { text: "아프리카와 대서양에서, 유일하게 살아남은 고대문명인 아틀란티스와 와칸다는 수준높은 마공학을 이용해 아프리카 하게모니를,세계문명의 강대국중 하나로써 존재하며,\n\n중동에서, 예수 그리스도를 자처하는 어떤 동방인과 이집트,무함마드의 사도들 간의 전쟁이 시작되고 있으며,\n\n아시아에서,지구온난화 심화로 인해 지옥이 되어버린 고비사막과 티베트산맥을 방패막이 삼아 안전하게 살고있는 동방인들또한 있습니다.\n\n또한 러시아에서, 빙하 아래에 있던 거대한것이 떠오르려고 하고 있습니다.", img: "scene_russia_beast.png" }
+        ];
+
+        let idx = 0; let isTyping = false; let timer = null;
+
+        function typeWriter(text, targetId, speed = 30) {
+            isTyping = true; let i = 0; const el = document.getElementById(targetId);
+            el.textContent = ''; clearInterval(timer);
+            timer = setInterval(() => {
+                if (i < text.length) { el.textContent += text.charAt(i++); }
+                else { clearInterval(timer); isTyping = false; }
+            }, speed);
+        }
+
+        window.onload = () => typeWriter("이 세계로 오신 당신, 환영합니다.", "welcome-text", 80);
+
+        document.getElementById('enter-welcome-btn').onclick = () => {
+            document.getElementById('screen-welcome').style.display = 'none';
+            document.getElementById('screen-intro').style.display = 'flex';
+        };
+
+        function checkAuth() {
+            if (document.getElementById('auth-input').value === '승인') {
+                document.getElementById('screen-intro').style.display = 'none';
+                document.getElementById('screen-story').style.display = 'flex';
+                updateStory();
+            } else { alert("인가되지 않은 사용자입니다."); }
+        }
+
+        function updateStory() {
+            const data = storyParagraphs[idx];
+            document.getElementById('story-img').src = data.img;
+            typeWriter(data.text, 'story-text');
+        }
+
+        function nextParagraph() {
+            if (isTyping) {
+                clearInterval(timer);
+                document.getElementById('story-text').textContent = storyParagraphs[idx].text;
+                isTyping = false; return;
+            }
+            idx++;
+            if (idx < storyParagraphs.length) { updateStory(); }
+            else {
+                // 기존 스토리 요소 숨기기
+                document.getElementById('story-img').style.display = 'none';
+                document.getElementById('story-text-container').style.display = 'none';
+                document.getElementById('next-btn').style.display = 'none';
+                
+                // 마지막 이미지 + 붉은 글씨 연출 시작
+                const f = document.getElementById('final-text');
+                f.style.display = 'block';
+                setTimeout(() => { 
+                    f.style.opacity = 1; 
+                    setTimeout(() => {
+                        document.getElementById('screen-story').style.display = 'none';
+                        document.getElementById('screen-expand').style.display = 'flex';
+                    }, 5000); // 연출을 위해 시간을 5초로 약간 늘림
+                }, 100);
+            }
+        }
+    </script>
+</body>
+</html>
